@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}النتائج #{{ result.id }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h2>نتائج التحليل #{{ result.id }}</h2>
+                    <small class="opacity-75">{{ result.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+                <div class="card-body p-5">
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="stats-card text-center p-4 acceptance-high">
+                                <div class="stats-number">{{ "%.1f"|format(result.acceptance_rate) }}%</div>
+                                <div>نسبة القبول</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card text-center p-4">
+                                <div class="stats-number">{{ result.total_faces }}</div>
+                                <div>عدد الوجوه</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card text-center p-4">
+                                <div class="stats-number">{{ "%.1f"|format(result.rejection_rate) }}%</div>
+                                <div>نسبة الرفض</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ result.video_path }}" class="stats-card text-center p-4 d-flex flex-column justify-content-center text-decoration-none" target="_blank">
+                                <div class="stats-number"><i class="fas fa-video fa-2x"></i></div>
+                                <div>عرض الفيديو</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <hr class="my-5">
+
+                    <h3 class="mb-4">📊 الإحصائيات التفصيلية</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>توزيع العواطف</h5>
+                            {% if result.emotions %}
+                            {% set emotions = result. emotions|from_json %}
+                            {% for emotion, count in emotions.items() %}
+                            <div class="mb-2">
+                                <span class="badge emotion-{{ emotion|lower|replace(' ', '-') }} me-2">{{ emotion }}</span>
+                                <strong>{{ count }}</strong> وجه
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5>البيانات الخام</h5>
+                            <pre class="bg-light p-3 rounded" style="font-size: 0.9em; max-height: 300px; overflow-y: auto;">
+{{ result.results_json|safe }}
+                            </pre>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        <a href="/" class="btn btn-primary btn-lg px-5 me-3">
+                            <i class="fas fa-plus"></i> تحليل جديد
+                        </a>
+                        <a href="/dashboard" class="btn btn-outline-secondary btn-lg px-5">
+                            <i class="fas fa-chart-bar"></i> لوحة التحكم
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

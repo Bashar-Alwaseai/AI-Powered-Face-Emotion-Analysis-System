@@ -1,0 +1,11 @@
+{
+  "timestamp": "20260421_023715",
+  "total_faces": 23,
+  "emotions": {
+    "angry": 19,
+    "happy": 4
+  },
+  "video_path": "C:/Users/dell/Downloads/pexels-media-34762049.mp4",
+  "original_fps": 60.0,
+  "playback_speed": "SMOOTH 100%"
+}

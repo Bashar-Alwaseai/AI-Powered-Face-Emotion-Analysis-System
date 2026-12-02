@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-5 mb-4">
+                <i class="fas fa-tachometer-alt text-primary"></i> لوحة التحكم
+            </h1>
+            <p class="lead">إحصائيات شاملة لجميع التحليلات</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stats-card text-center p-5" style="background: var(--primary-gradient); color: white;">
+                <div class="stats-number">{{ analyses|length }}</div>
+                <div class="h5 opacity-90">إجمالي التحليلات</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card text-center p-5" style="background: var(--success-gradient); color: white;">
+                <div class="stats-number">{{ analyses|selectattr('acceptance_rate', '>', 50)|list|length }}</div>
+                <div class="h5 opacity-90">تحليلات ناجحة</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card text-center p-5" style="background: #ffecd2; color: #333;">
+                <div class="stats-number">{{ analyses|map(attribute='total_faces')|sum }}</div>
+                <div class="h5">إجمالي الوجوه</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card text-center p-5" style="background: #a8edea; color: #333;">
+                <div class="stats-number">{{ "%.1f"|format((analyses|map(attribute='acceptance_rate')|list|sum)/analyses|length) }}%</div>
+                <div class="h5">متوسط القبول</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list text-primary"></i> آخر التحليلات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>رقم التحليل</th>
+                                    <th>عدد الوجوه</th>
+                                    <th>نسبة القبول</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for analysis in analyses %}
+                                <tr>
+                                    <td><strong>#{{ analysis.id }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ analysis.total_faces }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if analysis.acceptance_rate > 70 %}bg-success{% elif analysis.acceptance_rate > 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ "%.1f"|format(analysis.acceptance_rate) }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ analysis.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td>
+                                        <a href="/results/{{ analysis.id }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
